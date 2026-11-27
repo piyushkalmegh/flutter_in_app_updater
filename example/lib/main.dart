@@ -72,10 +72,25 @@ class _HomeScreenState extends State<HomeScreen> {
             );*/
 
             // Use this for Enterprise apps which are hosted on own company server or AWS or Firebase or Drives
-            await EnterpriseInstaller.downloadAndInstall(
+            /*await EnterpriseInstaller.downloadAndInstall(
               context: context,
               apkUrl: 'http://localhost:8000/MyTestApp.apk',
               forcedUpdate: true,
+              bypassInDebug: false,
+            );*/
+
+            // Use this for Web App updates to rebuild complete web browser cache
+            await FlutterInAppUpdater.updateViaCustomApi(
+              context: context,
+              fetchConfigFromApi: () async {
+                return {
+                  'current_web_version': '0.0.2',
+                  'min_required_version': '1.0.0',
+                  'forced_update': false,
+                  'update_url_android': 'https://play.google.com/store/apps/details?id=your.package.name', // This can be skip for web only updates
+                  'release_notes': 'Testing Wpp Update.',
+                };
+              },
               bypassInDebug: false,
             );
           },
