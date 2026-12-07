@@ -7,7 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'web_updater_stub.dart'
-  if (dart.library.js_interop) 'flutter_web_updater.dart';
+    if (dart.library.js_interop) 'flutter_web_updater.dart';
 
 export 'enterprise_installer.dart';
 
@@ -169,11 +169,11 @@ class FlutterInAppUpdater {
   }
 
   static void _showWebUpdateDialog(
-      BuildContext context,
-      String version,
-      bool isForced,
-      String? releaseNotes,
-      ) {
+    BuildContext context,
+    String version,
+    bool isForced,
+    String? releaseNotes,
+  ) {
     showDialog(
       context: context,
       barrierDismissible: !isForced,
@@ -181,8 +181,11 @@ class FlutterInAppUpdater {
         return PopScope(
           canPop: !isForced,
           child: AlertDialog(
-            title: Text(isForced ? 'Mandatory Web Update' : 'New Web Version ($version)'),
-            content: Text(releaseNotes ?? 'A fresh version of the app is ready. Please refresh to continue.'),
+            title: Text(isForced
+                ? 'Mandatory Web Update'
+                : 'New Web Version ($version)'),
+            content: Text(releaseNotes ??
+                'A fresh version of the app is ready. Please refresh to continue.'),
             actions: [
               if (!isForced)
                 TextButton(
