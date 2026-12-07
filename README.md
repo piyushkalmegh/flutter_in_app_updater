@@ -1,6 +1,6 @@
 # flutter_in_app_updater
 
-A unified, lightweight, and highly flexible Flutter plugin for handling app update checks. Supports native store update flows (**Google Play In-App Updates** for Android and **StoreKit** for iOS), fully dynamic **custom server-driven API checks** with forced/soft updates, custom UI support, debug bypass, and **Enterprise Direct APK Downloads & Installation**.
+A unified, lightweight, and highly flexible Flutter plugin for handling app update checks. Supports native store update flows (**Google Play In-App Updates** for Android and **StoreKit** for iOS), **Flutter Web update checks & browser reload**, fully dynamic **custom server-driven API checks** with forced/soft updates, custom UI support, debug bypass, and **Enterprise Direct APK Downloads & Installation**.
 
 [![pub package](https://img.shields.io/pub/v/flutter_in_app_updater.svg)](https://pub.dev/packages/flutter_in_app_updater)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -10,8 +10,9 @@ A unified, lightweight, and highly flexible Flutter plugin for handling app upda
 ## Features
 
 - 📱 **Native Store Support:** Integrates directly with Google Play Core (Android) and StoreKit (iOS).
+- 🌐 **Flutter Web Update & Reload:** Detects outdated web bundles via compile-time build name (`FLUTTER_BUILD_NAME`) / version comparison and reloads the browser (`WebUpdater.reloadBrowser()`) with service-worker cleanup.
 - 🏢 **Enterprise Direct APK Installation:** Zero-dependency side-loading and direct APK installation support for enterprise or internal distribution servers.
-- ⚡ **Custom API Check:** Compare installed versions against your own server endpoint.
+- ⚡ **Custom API Check:** Compare installed or running web versions against your own server endpoint.
 - 🔒 **Server-Driven Forced Updates:** Lock app usage with `forced_update` flags directly controlled by your backend.
 - 📝 **Release Notes / Changelog:** Optional dynamic release notes support in update dialogs.
 - 🎨 **Flexible UI Options:** Use built-in default dialogs or pass custom UI callbacks (`onUpdateRequired` / `progressBuilder`).
@@ -26,7 +27,7 @@ Add `flutter_in_app_updater` to your `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  flutter_in_app_updater: ^1.1.0
+  flutter_in_app_updater: ^1.2.0
 ```
 
 Then run:
@@ -39,9 +40,9 @@ flutter pub get
 
 ## Usage
 
-### 1. Custom Server-Driven API Check
+### 1. Custom Server-Driven API Check (Mobile & Web)
 
-This approach lets your backend or firebase remote config decide when updates are required and whether they are forced or optional.
+This approach lets your backend or remote config decide when updates are required and whether they are forced or optional across mobile and web targets.
 
 ```dart
 import 'package:material_ui/material_ui.dart';
@@ -93,7 +94,7 @@ FlutterInAppUpdater.updateViaCustomApi(
                 child: const Text('Later'),
               ),
             ElevatedButton(
-              onPressed: () /* Launch storeUrl */,
+              onPressed: () /* Launch storeUrl or reload browser on Web */,
               child: const Text('Update'),
             ),
           ],
@@ -106,7 +107,19 @@ FlutterInAppUpdater.updateViaCustomApi(
 
 ---
 
-### 2. Native Store Update Flow
+### 2. Flutter Web Update & Browser Reload
+
+On Flutter Web, `updateViaCustomApi` checks the running web bundle's version (using `FLUTTER_BUILD_NAME` at compile time with version fallbacks) against `min_required_version` and prompts the user to refresh when an update is available.
+
+You can also trigger a browser reload directly using `WebUpdater.reloadBrowser()`, which unregisters stale service workers before reloading the page so updated web assets are fetched cleanly:
+
+```dart
+await WebUpdater.reloadBrowser();
+```
+
+---
+
+### 3. Native Store Update Flow
 
 For standard in-app store updates using official store SDKs (Google Play In-App Update API & iOS SKStoreProductViewController):
 
@@ -119,7 +132,7 @@ await FlutterInAppUpdater.updateNative(
 
 ---
 
-### 3. Enterprise Distribution / Direct APK Installation
+### 4. Enterprise Distribution / Direct APK Installation
 
 If you are distributing your app outside the Google Play Store (e.g., enterprise side-loading, internal distribution servers), use `EnterpriseInstaller`.
 
@@ -209,6 +222,7 @@ await EnterpriseInstaller.downloadAndInstall(
 
 - **Android Play Core API:** Native updates require your app to be published on a Google Play track (Internal Testing, Closed Testing, or Production). Native updates will return error `-6` when tested via local `flutter run` side-loaded APKs.
 - **iOS StoreKit:** Native modal presentation requires a valid `iosAppStoreId`.
+- **Flutter Web:** Uses conditional imports (`dart.library.js_interop`) with `package:web` and `dart:js_interop` so non-web targets stay unaffected. Pass `--dart-define=FLUTTER_BUILD_NAME=<version>` or rely on build version fallbacks when testing web version comparisons.
 - **Enterprise APK Installation:** Requires `REQUEST_INSTALL_PACKAGES` permission and `FileProvider` setup inside the host application's manifest when using `EnterpriseInstaller`.
 
 ---
