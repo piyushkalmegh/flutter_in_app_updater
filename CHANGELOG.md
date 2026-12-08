@@ -1,3 +1,9 @@
+## 1.2.1
+
+* **Fix:** Added Web compatibility in pubspec.yaml file to display in platform section.
+
+---
+
 ## 1.2.0
 
 * **New Feature (Flutter Web Updates):** Added out-of-the-box web application update checks in updateViaCustomApi using compile-time version detection (FLUTTER_BUILD_NAME with PackageInfo fallback).
