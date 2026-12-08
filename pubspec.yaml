@@ -1,6 +1,6 @@
 name: flutter_in_app_updater
 description: "A unified Flutter plugin to handle native in-app updates (Google Play & App StoreKit) and custom server-driven API checks with forced/soft updates and custom UI support."
-version: 1.2.0
+version: 1.2.1
 homepage: https://github.com/piyushkalmegh/flutter_in_app_updater
 repository: https://github.com/piyushkalmegh/flutter_in_app_updater
 topics:
@@ -38,4 +38,6 @@ flutter:
         package: dev.update.flutter_in_app_updater
         pluginClass: FlutterInAppUpdaterPlugin
       ios:
+        pluginClass: FlutterInAppUpdaterPlugin
+      web:
         pluginClass: FlutterInAppUpdaterPlugin
